@@ -1,0 +1,25 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+node "Рабочая станция" <<device>> {
+ node Chrome <<executionEnvironment>> {
+  artifact "React UI"
+ }
+ node Vite <<executionEnvironment>> {
+  artifact "Модули клиента"
+ }
+ node JVM <<executionEnvironment>> {
+  artifact "ritmo.jar" as Jar
+  artifact "application.yml"
+  artifact "Драйвер JDBC"
+ }
+ node PostgreSQL <<executionEnvironment>> {
+  artifact "Схема Ритмо"
+ }
+ Chrome -- Vite : HTTP
+ Vite -- JVM : HTTP /api
+ JVM -- PostgreSQL : JDBC
+}
+component "Ритмо API" as API <<subsystem>>
+Jar ..> API : <<manifest>>
+@enduml

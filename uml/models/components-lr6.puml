@@ -1,0 +1,31 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam componentStyle uml2
+component "React UI" as UI
+component PostgreSQL as DB
+rectangle "Ритмо API" <<subsystem>> {
+component HabitController as C
+component CompletionService as S
+component HabitService as H
+component ProgressService as P
+component HabitRepository as R
+interface MarkApi
+interface ProgressApi
+interface HabitApi
+interface StorageApi
+interface RepositoryApi
+C ..> MarkApi
+S - MarkApi
+C ..> HabitApi
+H - HabitApi
+S ..> ProgressApi
+P - ProgressApi
+S ..> RepositoryApi
+R - RepositoryApi
+H ..> StorageApi
+R - StorageApi
+}
+UI ..> C : HTTP
+R ..> DB : JDBC
+@enduml
