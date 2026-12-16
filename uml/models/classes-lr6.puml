@@ -1,0 +1,79 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+hide empty members
+class "web::HabitController" as HabitController {
+  - habits : HabitService
+  - marks : CompletionService
+  + create(name : String) : Habit
+  + mark(id : UUID, d : LocalDate) : Snapshot
+  + remove(id : UUID) : void
+  + list() : Snapshot
+}
+class "habit::HabitService" as HabitService {
+  - repo : HabitRepository
+  + create(owner : UUID, name : String) : Habit
+  + rename(id : UUID, name : String) : void
+  + delete(id : UUID) : void
+}
+class "habit::CompletionService" as CompletionService {
+  - repo : HabitRepository
+  - clock : Clock
+  - progress : ProgressService
+  + mark(id : UUID, d : LocalDate) : Snapshot
+}
+class "progress::ProgressService" as ProgressService {
+  + calculate(dates : Set, d : LocalDate) : Snapshot
+  + streak(dates : Set, d : LocalDate) : int
+}
+class "auth::AuthService" as AuthService {
+  + register(login : String, pwd : String)
+  + login(login : String, pwd : String) : String
+  + owner(token : String) : UUID
+  + logout(token : String) : void
+}
+interface "persistence::HabitRepository" as HabitRepository {
+  + findOwned(id : UUID, owner : UUID) : Habit
+  + save(h : Habit) : Habit
+  + lockAndInsert(id : UUID, d : LocalDate)
+  + history(owner : UUID) : List
+  + commit() : void
+}
+class "export::ExportService" as ExportService {
+  - repo : HabitRepository
+  + csv(from : LocalDate, to : LocalDate) : byte[]
+}
+class "persistence::JdbcHabitRepository" as JdbcHabitRepository {
+  - connection : Connection
+  + save(h : Habit) : Habit
+  + history(owner : UUID) : List
+}
+class "domain::User" as User {
+  - id : UUID
+  - login : String
+  - passwordHash : String
+}
+class "domain::Habit" as Habit {
+  - id : UUID
+  - name : String
+  - createdAt : Instant
+  + rename(name : String) : void
+  + mark(d : LocalDate) : void
+}
+class "domain::Completion" as Completion {
+  - date : LocalDate
+}
+HabitController --> HabitService
+HabitController --> CompletionService
+CompletionService --> ProgressService
+CompletionService --> HabitRepository
+HabitService --> HabitRepository
+ExportService --> HabitRepository
+JdbcHabitRepository ..|> HabitRepository
+AuthService ..> User
+HabitRepository ..> Habit
+User "1" -- "0..*" Habit
+Habit "1" *-- "0..*" Completion
+@enduml
