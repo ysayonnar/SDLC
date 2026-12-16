@@ -1,0 +1,35 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+participant "Пользователь" as U
+participant "HabitList" as I
+participant "HabitController" as C
+participant "CompletionService" as S
+participant "HabitRepository" as R
+participant "ProgressService" as P
+autonumber
+skinparam sequenceMessageAlign center
+U -> I ++ : Отметить сегодня
+I -> C ++ : PUT /completion/today
+C -> S ++ : mark(id, date)
+S -> R ++ : findOwned(id, owner)
+R --> S -- : habit
+S -> R ++ : lockAndInsert(id, d)
+R --> S -- : запись учтена
+S -> R ++ : history(owner)
+R --> S -- : история
+S -> P ++ : calculate(history, d)
+P --> S -- : серии и очки
+S -> R ++ : commit()
+R --> S -- : подтверждение
+S --> C -- : snapshot
+C --> I -- : 200 OK, snapshot
+I --> U -- : Показать прогресс
+hide footbox
+destroy U
+destroy I
+destroy C
+destroy S
+destroy R
+destroy P
+@enduml

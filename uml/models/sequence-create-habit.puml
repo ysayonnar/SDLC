@@ -1,0 +1,25 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+participant "Пользователь" as U
+participant "HabitList" as I
+participant "HabitController" as C
+participant "HabitService" as S
+participant "HabitRepository" as R
+autonumber
+skinparam sequenceMessageAlign center
+U -> I ++ : Ввести название
+I -> C ++ : POST /api/habits
+C -> S ++ : create(owner, name)
+S -> R ++ : save(habit)
+R --> S -- : habit, id
+S --> C -- : карточка привычки
+C --> I -- : 201 Created
+I --> U -- : Обновить список
+hide footbox
+destroy U
+destroy I
+destroy C
+destroy S
+destroy R
+@enduml

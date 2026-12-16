@@ -1,0 +1,17 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+state "Активна" as Active {
+state "Без отметки" as Empty
+state "Выполнена" as Done
+[*] --> Empty
+Empty --> Done : отметить [дата верна]
+Done --> Empty : отменить [дата верна]
+}
+[*] --> Active
+Active : переименовать / сохранить историю
+state "Удалена" as Deleted
+Active --> Deleted : удалить [подтверждено]
+Deleted : entry / удалить историю
+Deleted --> [*]
+@enduml
