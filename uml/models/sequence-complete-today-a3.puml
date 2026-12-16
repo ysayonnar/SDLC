@@ -1,20 +1,45 @@
 @startuml
-skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontName Arial
-actor Пользователь as U
-participant "React" as UI
-participant "Java API" as API
-database "PostgreSQL" as DB
-U -> UI ++ : 1 Нажать «Выполнено»
-UI -> API ++ : 2 Отметить(expectedDate)
-API -> DB ++ : 3 Найти и заблокировать
-DB --> API -- : 4 Привычка
-API -> DB ++ : 5 Записать и прочитать даты
-DB --> API -- : 6 Даты отметок
-API -> API : 7 Рассчитать прогресс
-API -> DB ++ : 8 Подтвердить транзакцию
-DB --> API -- : 9 Подтверждено
-API --> UI -- : 10 Прогресс
-UI --> U -- : 11 Обновлённый экран
+participant "Пользователь" as U
+participant "Телефон" as I
+participant "HabitController" as C
+participant "CompletionService" as S
+participant "HabitRepository" as R
+participant "ProgressService" as P
+autonumber
+skinparam sequenceMessageAlign center
+activate U
+note over I #white
+{телефон разблокирован, «Ритмо» установлено,
+подключение к интернету стабильно}
+end note
+U -> I ++ : Запустить «Ритмо»
+I -> C ++ : GET /api/habits
+C --> I -- : Список и дата
+I --> U -- : Показать привычки
+U -> I ++ : Отметить сегодня
+I -> C ++ : PUT /completion/today
+C -> S ++ : mark(id, date)
+S -> R ++ : findOwned(id, owner)
+R --> S -- : habit
+S -> R ++ : lockAndInsert(id, d)
+R --> S -- : Запись учтена
+S -> R ++ : history(owner)
+R --> S -- : История
+S -> P ++ : calculate(history, d)
+P --> S -- : Серии и очки
+S -> R ++ : commit()
+R --> S -- : Подтверждение
+S --> C -- : snapshot
+C --> I -- : 200 OK, snapshot
+I --> U -- : Показать прогресс
+deactivate U
+hide footbox
+destroy U
+destroy I
+destroy C
+destroy S
+destroy R
+destroy P
 @enduml

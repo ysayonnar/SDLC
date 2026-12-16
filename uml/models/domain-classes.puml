@@ -1,0 +1,26 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 19
+skinparam classAttributeIconSize 0
+hide empty methods
+class "Пользователь" as User {
+  id : UUID
+  login : String
+  passwordHash : String
+}
+class "Привычка" as Habit {
+  id : UUID
+  name : String
+  createdAt : Instant
+}
+class "Отметка" as Completion {
+  date : LocalDate
+}
+User "1" -- "0..*" Habit : владеет >
+Habit "1" *-- "0..*" Completion : содержит >
+@enduml

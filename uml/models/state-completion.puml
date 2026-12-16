@@ -1,0 +1,20 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+state "День сменился" as Stale
+state "Проверка" as Check
+state "Запись" as Write
+state "Расчёт" as Calc
+state "Ошибка" as Error
+[*] --> Check
+Check --> Stale : [дата устарела]
+Stale : entry / вернуть 409
+Stale --> [*]
+Check --> Write : [дата верна]
+Write --> Calc : [успех]
+Write --> Error : [сбой БД]
+Calc --> Error : [сбой расчёта]
+Error : entry / отменить изменения
+Error --> [*]
+Calc --> [*] : commit
+@enduml
