@@ -1,0 +1,23 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam componentStyle uml2
+component "Интерфейс React" as UI
+package "Монолит Java" {
+ component "Контроллер привычек" as API
+ component "Сервис отметок" as S
+ component "Расчёт прогресса" as P
+ component "Репозиторий" as R
+ API ..> S
+ S ..> P
+ S ..> R
+}
+component "Хранилище PostgreSQL" as DB
+UI ..> API : HTTP / JSON
+R ..> DB : SQL
+@enduml
